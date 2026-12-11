@@ -69,3 +69,4 @@ npm run demo
 - **資料分析**：Node.js（ES Module）、純 JavaScript 統計（平均、樣本標準差、變化率、左右對稱度）
 - **前端**：原生 HTML / CSS / JavaScript（瀏覽器版 `index.html`，無框架、無建置步驟）
 - **資料格式**：JSON 成效報告、MQTT JSON 訊息、靜態 HTML 儀表板
+
