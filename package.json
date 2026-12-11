@@ -1,0 +1,9 @@
+{
+  "name": "ltc-group-c-rehab-stats",
+  "version": "1.0.0",
+  "description": "Capstone C組：T11 踏階與四肢復健遊戲 ＋ T13 統計分析與白話成效報告整合系統",
+  "type": "module",
+  "scripts": {
+    "demo": "node scripts/runDemo.js"
+  }
+}

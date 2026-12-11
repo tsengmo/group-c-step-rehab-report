@@ -1,0 +1,39 @@
+{
+  "sessionSummary": {
+    "caseId": "Case_A01",
+    "totalSteps": 42,
+    "avgReactionGapSec": 1.23,
+    "limbAvgPercent": {
+      "LH": 52.3,
+      "RH": 48.3,
+      "LF": 75,
+      "RF": 72
+    },
+    "balanceScore": {
+      "upperLimbSymmetryPct": 92,
+      "lowerLimbSymmetryPct": 96
+    },
+    "peakThresholdEvents": [
+      "LH1",
+      "RH1",
+      "LF2",
+      "RF2",
+      "LF3"
+    ]
+  },
+  "report": {
+    "caseId": "Case_A01",
+    "reviewStatus": "DRAFT（待社工／護理師／物理治療師審閱）",
+    "stats": {
+      "n": 5,
+      "preMean": 24,
+      "preSd": 1.6,
+      "postMean": 35.2,
+      "postSd": 1.9,
+      "changePct": 46.7
+    },
+    "plainForFamily": "Case_A01 透過「四肢壓力與踏階復健遊戲」練習後，每週踏階參與次數平均從 24.0 次提升至 35.2 次（進步 +46.7%），今日雙腳左右施力平衡度達 96%、平均反應間隔 1.23 秒，顯示長輩參與復能遊戲動機良好、下肢協調穩定。",
+    "plainForEvaluation": "【B17 自我照顧與運動成效佐證】Case_A01 導入 T11 踏階與 LimbFit 四肢感測遊戲前後測對照（n=5），踏階次數由 24.0 (SD=1.6) 提升至 35.2 (SD=1.9)，變化率 +46.7%；上肢對稱度 92%、下肢對稱度 96%。",
+    "disclaimer": "本成效報告為運動數據統計與 AI 白話轉譯草稿，僅供復健追蹤與評鑑佐證參考，不構成醫療診斷；須由專業人員審閱確認。"
+  }
+}

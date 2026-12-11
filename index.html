@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>C組 T11+T13 踏階與四肢復健成效儀表板</title>
+<style>
+body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; padding: 24px; background: #f8fafc; color: #1e293b; max-width: 960px; margin: 0 auto;}
+h1, h2 { color: #1f4e78;}
+.card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px; margin-bottom: 16px;}
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;}
+@media (max-width: 640px) {.grid { grid-template-columns: repeat(2, 1fr);}}
+.stat { background: #f1f5f9; padding: 12px; border-radius: 8px; text-align: center;}
+.stat strong { display: block; font-size: 22px; color: #1f4e78;}
+.warn { background: #fff7ed; border-left: 4px solid #ea580c; padding: 10px 12px; font-size: 13px; margin-bottom: 16px;}
+label { display: block; font-size: 14px; margin: 8px 0 4px;}
+input { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;}
+button { margin-top: 12px; padding: 10px 18px; background: #1f4e78; color: #fff; border: none; border-radius: 6px; font-size: 15px; cursor: pointer;}
+button:hover { background: #163a5c;}
+.note { font-size: 13px; color: #64748b;}
+table { border-collapse: collapse; width: 100%; font-size: 14px;}
+th, td { border: 1px solid #cbd5e1; padding: 6px 10px; text-align: center;}
+th { background: #f1f5f9;}
+</style>
+</head>
+<body>
+<h1>Capstone C組：T11 踏階／LimbFit 遊戲 ＋ T13 統計白話成效報告</h1>
+<div class="warn" id="disclaimer"></div>
+
+<div class="card">
+<h2>1. 今日復健遊戲即時彙整（<span id="caseIdLabel"></span>）</h2>
+<div class="grid">
+<div class="stat"><span>總踏階次數</span><strong id="totalSteps"></strong></div>
+<div class="stat"><span>平均反應間隔</span><strong id="avgGap"></strong></div>
+<div class="stat"><span>上肢左右平衡度</span><strong id="upperBal"></strong></div>
+<div class="stat"><span>下肢左右平衡度</span><strong id="lowerBal"></strong></div>
+</div>
+<p style="margin-top:12px;font-size:14px;" id="limbAvg"></p>
+<p style="font-size:14px;">門檻事件：<span id="events"></span></p>
+</div>
+
+<div class="card">
+<h2>2. T13 前後測統計與白話成效報告</h2>
+<p id="statsLine"></p>
+<p><strong>給家屬的白話說明：</strong><span id="plainFamily"></span></p>
+<p><strong>給評鑑委員的佐證摘要：</strong><span id="plainEval"></span></p>
+<p class="note">審閱狀態：<span id="reviewStatus"></span></p>
+</div>
+
+<div class="card">
+<h2>3. 互動試算：修改前後測數據，重新產生報告</h2>
+<p class="note">以下邏輯與 <code>src/cGroupRehabPipeline.js</code> 相同（平均、樣本標準差、變化率、對稱度），已改寫為瀏覽器可執行的內嵌 JavaScript；原始 Node.js 版請用 <code>node scripts/runDemo.js</code> 執行。</p>
+<label for="preInput">前測每週踏階次數（以逗號分隔）</label>
+<input id="preInput" value="24, 26, 22, 25, 23" />
+<label for="postInput">後測每週踏階次數（以逗號分隔）</label>
+<input id="postInput" value="34, 36, 33, 38, 35" />
+<button id="recalcBtn" type="button">重新計算</button>
+<p id="recalcResult" style="margin-top:12px;"></p>
+</div>
+
+<div class="card">
+<h2>4. 數據來源與限制</h2>
+<p class="note">本頁數據內嵌自 <code>data/exports/2026-12-09_C組T11+T13成效報告.json</code>（Case_A01，2026-12-09 匯出）。原始靜態儀表板見 <code>data/exports/c_group_rehab_dashboard.html</code>。ESP32 韌體（<code>firmware/ESP32_LimbFit.ino</code>）無法在瀏覽器中執行，須以 Arduino IDE 上傳至實體 ESP32 板子。</p>
+</div>
+
+<script>
+// ---- 內嵌數據（來自 data/exports/2026-12-09_C組T11+T13成效報告.json） ----
+const EXPORT_DATA = {
+"sessionSummary": {
+"caseId": "Case_A01",
+"totalSteps": 42,
+"avgReactionGapSec": 1.23,
+"limbAvgPercent": { "LH": 52.3, "RH": 48.3, "LF": 75, "RF": 72},
+"balanceScore": { "upperLimbSymmetryPct": 92, "lowerLimbSymmetryPct": 96},
+"peakThresholdEvents": ["LH1", "RH1", "LF2", "RF2", "LF3"]
+},
+"report": {
+"caseId": "Case_A01",
+"reviewStatus": "DRAFT（待社工／護理師／物理治療師審閱）",
+"stats": { "n": 5, "preMean": 24, "preSd": 1.6, "postMean": 35.2, "postSd": 1.9, "changePct": 46.7},
+"plainForFamily": "Case_A01 透過「四肢壓力與踏階復健遊戲」練習後，每週踏階參與次數平均從 24.0 次提升至 35.2 次（進步 +46.7%），今日雙腳左右施力平衡度達 96%、平均反應間隔 1.23 秒，顯示長輩參與復能遊戲動機良好、下肢協調穩定。",
+"plainForEvaluation": "Case_A01 導入 T11 踏階與 LimbFit 四肢感測遊戲前後測對照（n=5），踏階次數由 24.0 (SD=1.6) 提升至 35.2 (SD=1.9)，變化率 +46.7%；上肢對稱度 92%、下肢對稱度 96%。",
+"disclaimer": "本成效報告為運動數據統計與 AI 白話轉譯草稿，僅供復健追蹤與評鑑佐證參考，不構成醫療診斷；須由專業人員審閱確認。"
+}
+};
+
+// ---- 管線邏輯（改寫自 src/cGroupRehabPipeline.js：移除 ES Module export 與 Node.js API） ----
+const C_GROUP_DISCLAIMER = EXPORT_DATA.report.disclaimer;
+
+function mean(arr) {
+return arr.reduce((a, b) => a + b, 0) / Math.max(1, arr.length);
+}
+function sd(arr, m) {
+return Math.sqrt(arr.reduce((s, x) => s + (x - m) ** 2, 0) / Math.max(1, arr.length - 1));
+}
+function analyzeRehabSession({ caseId, forceSamples = [], stepEvents = [], limbEvents = []}) {
+const avgLH = mean(forceSamples.map((f) => f.LH));
+const avgRH = mean(forceSamples.map((f) => f.RH));
+const avgLF = mean(forceSamples.map((f) => f.LF));
+const avgRF = mean(forceSamples.map((f) => f.RF));
+const handBalance = avgLH + avgRH > 0? Math.round((Math.min(avgLH, avgRH) / Math.max(avgLH, avgRH)) * 100): 100;
+const footBalance = avgLF + avgRF > 0? Math.round((Math.min(avgLF, avgRF) / Math.max(avgLF, avgRF)) * 100): 100;
+const totalSteps = stepEvents.length > 0? stepEvents[stepEvents.length - 1].steps: 0;
+const avgGapSec = stepEvents.length > 0? Number(mean(stepEvents.map((s) => s.gap)).toFixed(2)): 0;
+return {
+caseId, totalSteps, avgReactionGapSec: avgGapSec,
+limbAvgPercent: { LH: Number(avgLH.toFixed(1)), RH: Number(avgRH.toFixed(1)), LF: Number(avgLF.toFixed(1)), RF: Number(avgRF.toFixed(1))},
+balanceScore: { upperLimbSymmetryPct: handBalance, lowerLimbSymmetryPct: footBalance},
+peakThresholdEvents: limbEvents
+};
+}
+function generateCGroupPlainReport({ caseId, weeklyPreSteps, weeklyPostSteps, sessionSummary}) {
+const preMean = mean(weeklyPreSteps);
+const postMean = mean(weeklyPostSteps);
+const preSd = sd(weeklyPreSteps, preMean);
+const postSd = sd(weeklyPostSteps, postMean);
+const changePct = preMean > 0? Number((((postMean - preMean) / preMean) * 100).toFixed(1)): 0;
+return {
+caseId,
+reviewStatus: 'DRAFT（待社工／護理師／物理治療師審閱）',
+stats: {
+n: weeklyPreSteps.length,
+preMean: Number(preMean.toFixed(1)), preSd: Number(preSd.toFixed(1)),
+postMean: Number(postMean.toFixed(1)), postSd: Number(postSd.toFixed(1)), changePct
+},
+plainForFamily: `${caseId} 透過「四肢壓力與踏階復健遊戲」練習後，每週踏階參與次數平均從 ${preMean.toFixed(1)} 次提升至 ${postMean.toFixed(1)} 次（進步 ${changePct > 0? '+': ''}${changePct}%），今日雙腳左右施力平衡度達 ${sessionSummary.balanceScore.lowerLimbSymmetryPct}%、平均反應間隔 ${sessionSummary.avgReactionGapSec} 秒，顯示長輩參與復能遊戲動機良好、下肢協調穩定。`,
+plainForEvaluation: `${caseId} 導入 T11 踏階與 LimbFit 四肢感測遊戲前後測對照（n=${weeklyPreSteps.length}），踏階次數由 ${preMean.toFixed(1)} (SD=${preSd.toFixed(1)}) 提升至 ${postMean.toFixed(1)} (SD=${postSd.toFixed(1)})，變化率 +${changePct}%；上肢對稱度 ${sessionSummary.balanceScore.upperLimbSymmetryPct}%、下肢對稱度 ${sessionSummary.balanceScore.lowerLimbSymmetryPct}%。`,
+disclaimer: C_GROUP_DISCLAIMER
+};
+}
+
+// ---- 渲染內嵌的匯出數據 ----
+function renderReport(sessionSummary, report) {
+document.getElementById('disclaimer').textContent = report.disclaimer;
+document.getElementById('caseIdLabel').textContent = sessionSummary.caseId;
+document.getElementById('totalSteps').textContent = sessionSummary.totalSteps + ' 次';
+document.getElementById('avgGap').textContent = sessionSummary.avgReactionGapSec + ' 秒';
+document.getElementById('upperBal').textContent = sessionSummary.balanceScore.upperLimbSymmetryPct + '%';
+document.getElementById('lowerBal').textContent = sessionSummary.balanceScore.lowerLimbSymmetryPct + '%';
+const p = sessionSummary.limbAvgPercent;
+document.getElementById('limbAvg').textContent =
+`四肢平均施力比例：左手 ${p.LH}%｜右手 ${p.RH}%｜左腳 ${p.LF}%｜右腳 ${p.RF}%`;
+document.getElementById('events').textContent = sessionSummary.peakThresholdEvents.join('、');
+const s = report.stats;
+document.getElementById('statsLine').textContent =
+`前後測對照（n=${s.n}）：前測 ${s.preMean} 次（SD=${s.preSd}）→ 後測 ${s.postMean} 次（SD=${s.postSd}），變化率 +${s.changePct}%。`;
+document.getElementById('plainFamily').textContent = report.plainForFamily;
+document.getElementById('plainEval').textContent = report.plainForEvaluation;
+document.getElementById('reviewStatus').textContent = report.reviewStatus;
+}
+renderReport(EXPORT_DATA.sessionSummary, EXPORT_DATA.report);
+
+// ---- 互動試算 ----
+function parseList(text) {
+return text.split(/[,，\s]+/).map((v) => Number(v)).filter((v) => Number.isFinite(v));
+}
+document.getElementById('recalcBtn').addEventListener('click', () => {
+const pre = parseList(document.getElementById('preInput').value);
+const post = parseList(document.getElementById('postInput').value);
+const out = document.getElementById('recalcResult');
+if (pre.length === 0 || post.length === 0) {
+out.textContent = '請輸入至少一筆前測與後測數字（以逗號分隔）。';
+return;
+}
+const report = generateCGroupPlainReport({
+caseId: EXPORT_DATA.sessionSummary.caseId,
+weeklyPreSteps: pre, weeklyPostSteps: post,
+sessionSummary: EXPORT_DATA.sessionSummary
+});
+renderReport(EXPORT_DATA.sessionSummary, report);
+out.textContent = `已重新計算：前測平均 ${report.stats.preMean} 次 → 後測平均 ${report.stats.postMean} 次，變化率 +${report.stats.changePct}%。上方第 2 節已同步更新。`;
+});
+</script>
+</body>
+</html>

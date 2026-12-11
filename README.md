@@ -1,0 +1,71 @@
+# C 組：T11 踏階遊戲 ＋ T13 成效報告（四肢壓力復健）
+
+## 簡介
+
+本專案為 115 智慧雨林人才培育計畫 C 組的整合成果，結合 **T11 踏階／四肢壓力復健遊戲**與 **T13 統計分析與白話成效報告**。硬體端以 ESP32 驅動四路 HX711 壓力感測器（左手／右手／左腳／右腳）與四路 PWM LED 互動回饋，透過 MQTT 上傳施力與事件數據；軟體端（Node.js）彙整單次遊戲數據，計算四肢平均施力、左右平衡度與踏階反應間隔，並以前後測統計產出給家屬的白話說明與給評鑑委員的佐證摘要（B17 自我照顧與運動成效）。
+
+> ⚠️ **非診斷聲明**：本成效報告為運動數據統計與 AI 白話轉譯草稿，僅供復健追蹤與評鑑佐證參考，**不構成醫療診斷**；須由護理師／社工／物理治療師審閱確認。
+
+## 檔案說明
+
+| 檔案 | 說明 |
+|---|---|
+| `index.html` | 瀏覽器版儀表板（根目錄）。將 `src/cGroupRehabPipeline.js` 的分析邏輯改寫為瀏覽器可執行的內嵌 JS，並內嵌 `data/exports/` 的成效數據；可直接用瀏覽器開啟互動試算。改編自 `data/exports/c_group_rehab_dashboard.html` 的版面與數據。 |
+| `src/cGroupRehabPipeline.js` | 核心管線：`analyzeRehabSession()`（四肢平衡度、踏階反應間隔）、`generateCGroupPlainReport()`（前後測平均／標準差／變化率、白話報告）、`buildCGroupDashboardHtml()`（產出靜態儀表板 HTML）。 |
+| `scripts/runDemo.js` | Node.js 展示腳本：以模擬數據跑完整管線，輸出 JSON 與 HTML 到 `data/exports/`。 |
+| `package.json` | 專案資訊（ES Module，`"type": "module"`），指令 `npm run demo`。 |
+| `firmware/ESP32_LimbFit.ino` | 四肢復健機台韌體：4 路 HX711 讀取、LED PWM 漸亮、門檻事件、電池偵測、Wi-Fi／MQTT 上傳、Brownout／WDT 處理。 |
+| `firmware/config.h` | 韌體設定：Wi-Fi／MQTT、腳位、PWM、校正與門檻參數。 |
+| `data/exports/2026-12-09_C組T11+T13成效報告.json` | 2026-12-09 匯出的成效報告（Case_A01：總踏階 42 次、上肢平衡度 92%、下肢平衡度 96%、前後測 +46.7%）。 |
+| `data/exports/c_group_rehab_dashboard.html` | 由 `runDemo.js` 產出的靜態儀表板（原始匯出檔，保留備查）。 |
+| `docs/程式及步驟.docx` | 程式與操作步驟說明文件（原文檔移至 `docs/`）。 |
+
+## 使用方式 / 安裝步驟
+
+### JS 部分（Node.js 展示）
+
+需求：Node.js 18 以上（本機驗證為 Node v24），無需安裝額外套件。
+
+```bash
+node scripts/runDemo.js
+# 或
+npm run demo
+```
+
+執行後會在終端印出總踏階、反應間隔、平衡度與白話說明，並重新產生 `data/exports/2026-12-09_C組T11+T13成效報告.json` 與 `data/exports/c_group_rehab_dashboard.html`。
+
+### 瀏覽器版（無需安裝）
+
+直接用瀏覽器開啟根目錄的 `index.html`（或部署到 GitHub Pages 等靜態空間）。頁面會顯示內嵌的 Case_A01 成效數據，並可修改「前測／後測每週踏階次數」後按「重新計算」即時產生新的白話報告。**韌體（ESP32）無法在瀏覽器中執行**，瀏覽器版僅涵蓋 JS 資料分析與報告部分。
+
+### 韌體部分（ESP32，Arduino IDE）
+
+1. 以 Arduino IDE 開啟 `firmware/ESP32_LimbFit.ino`（同目錄的 `config.h` 會一併載入）。
+2. 安裝 ESP32 開發板支援（ESP32 Core v2.x 或 v3.x 皆可，程式已相容兩版 LEDC API）與函式庫：**PubSubClient**（MQTT）、內建的 `WiFi.h`。
+3. 編輯 `firmware/config.h`，將 `WIFI_SSID`、`WIFI_PASS` 改為實際場域的 Wi-Fi 名稱與密碼（**僅支援 2.4 GHz Wi-Fi**，5 GHz 無法連線）。檔案內目前僅為佔位符（`WiFi名稱`／`***`），請勿將真實密碼提交至公開儲存庫。
+4. 依下表接線後上傳；開機時 LED 會閃爍 3 次表示啟動，序列埠（115200 baud）可看偵測結果、電池電量與重開機原因。序列埠指令：`t` 重新歸零（tare）、`d` 印出即時重量與電池。
+
+## 硬體接線
+
+四肢順序皆為 **LH（左手）、RH（右手）、LF（左腳）、RF（右腳）**。
+
+| 功能 | 腳位（ESP32 GPIO） | 說明 |
+|---|---|---|
+| HX711 共用時脈 SCK | **4** | 四路 HX711 共用一根 SCK |
+| HX711 資料 DT | **16（LH）、15（RH）、18（LF）、17（RF）** | 各路獨立 DT，開機自動偵測在線通道 |
+| PWM LED | **25（LH）、26（RH）、27（LF）、33（RF）** | LEDC 5000 Hz、8-bit 解析度；施力越大越亮（滿量程 2.0 kg） |
+| 電池偵測 | **32（ADC1）** | 18650 經 100k + 100k 分壓後量測，12-bit ADC、11 dB 衰減；3.30–4.20 V 對應 0–100%（查表內插） |
+
+其他關鍵參數（`config.h`）：
+
+- 校正：`COUNTS_PER_KG` 四路皆 22800 counts/kg（需依實際荷重元校正）
+- 門檻事件：`LEVEL_KG = {0.5, 1.0, 1.5} kg`，釋放門檻 `RELEASE_KG = 0.15 kg`，事件最小間隔 400 ms；事件以 `LH1`、`RF2` 等格式發布
+- Wi-Fi 安全啟動：延遲 1500 ms 後才啟動 Wi-Fi，並將發射功率降至 8.5 dBm，避免弱電源瞬間壓降觸發 Brownout 重啟；另有重開機原因印出（Brownout / WDT / Panic）便於排錯
+- MQTT：`broker.emqx.io:1883`（公開測試 broker）；主題 `DL/limbfit/force`（每 200 ms，LH/RH/LF/RF 百分比 JSON）、`DL/limbfit/event`（門檻事件）、`DL/limbfit/status`（每 10 s， retained，含電池 % 與 mV）、`DL/limbfit/cmd`（訂閱，收到 `tare` 即重新歸零）；T11 踏階遊戲另用主題 `t11/step`
+
+## 技術棧
+
+- **韌體**：ESP32（Arduino Core v2.x / v3.x）、HX711 壓力感測（24-bit、手動位元讀取、共用 SCK）、LEDC PWM、PubSubClient MQTT、Wi-Fi 2.4 GHz
+- **資料分析**：Node.js（ES Module）、純 JavaScript 統計（平均、樣本標準差、變化率、左右對稱度）
+- **前端**：原生 HTML / CSS / JavaScript（瀏覽器版 `index.html`，無框架、無建置步驟）
+- **資料格式**：JSON 成效報告、MQTT JSON 訊息、靜態 HTML 儀表板
