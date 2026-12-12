@@ -71,46 +71,63 @@ body{margin:0!important;font-family:"Noto Sans TC","PingFang TC","Microsoft Jhen
 .app-main button{width:100%;margin-bottom:8px}
 }
 </style>
+<style id="inner-icons">
+/* ---- 儀表板內部圖示（inline SVG，離線可用，僅外觀） ---- */
+.ii{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent-soft,#eef2ff);color:var(--accent,#334155);margin-right:9px;vertical-align:-9px}
+.ii svg{width:19px;height:19px;display:block}
+.app-main h1 .ii,.app-main h2 .ii{width:34px;height:34px;border-radius:10px;vertical-align:-10px}
+.app-main h1 .ii svg,.app-main h2 .ii svg{width:21px;height:21px}
+.app-main h3 .ii{width:28px;height:28px;vertical-align:-8px}
+.app-main button .ii{width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,.2);color:#fff;margin-right:7px;vertical-align:-7px}
+.app-main button .ii svg{width:16px;height:16px}
+.app-main label .ii{width:24px;height:24px;border-radius:7px;margin-right:6px;vertical-align:-7px}
+.app-main label .ii svg{width:15px;height:15px}
+.app-main .stat .ii,.app-main .count .ii{width:32px;height:32px;margin:0 0 6px}
+.app-main .info .ii,.app-main .note .ii{width:26px;height:26px;vertical-align:-8px}
+.app-main .info>div{margin:2px 0}
+.app-main .sub .ii{width:26px;height:26px}
+@media (max-width:640px){.ii{width:27px;height:27px}.app-main h1 .ii,.app-main h2 .ii{width:30px;height:30px}}
+</style>
 </head>
 <body>
 <header class="app-header"><div class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 38h8V30h8v-8h8V14h8"/><path d="M8 38V30M16 30V22M24 22V14"/></svg></div><div class="app-titles"><div class="app-name">C組 T11+T13 踏階與四肢復健成效儀表板</div><div class="app-sub">115 智慧雨林人才培育計畫 · C組</div></div><span class="app-badge">瀏覽器版 · 離線可用</span></header>
 <main class="app-main">
-<h1>Capstone C組：T11 踏階／LimbFit 遊戲 ＋ T13 統計白話成效報告</h1>
+<h1><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4c2 0 3 2.5 3 5.5S9 15 7 15 4 12.5 4 9.5 5 4 7 4zM14 9c2 0 3 2.5 3 5.5S16 20 14 20s-3-2.5-3-5.5S12 9 14 9z"/></svg></span>Capstone C組：T11 踏階／LimbFit 遊戲 ＋ T13 統計白話成效報告</h1>
 <div class="warn" id="disclaimer"></div>
 
 <div class="card">
-<h2>1. 今日復健遊戲即時彙整（<span id="caseIdLabel"></span>）</h2>
+<h2><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>1. 今日復健遊戲即時彙整（<span id="caseIdLabel"></span>）</h2>
 <div class="grid">
-<div class="stat"><span>總踏階次數</span><strong id="totalSteps"></strong></div>
-<div class="stat"><span>平均反應間隔</span><strong id="avgGap"></strong></div>
-<div class="stat"><span>上肢左右平衡度</span><strong id="upperBal"></strong></div>
-<div class="stat"><span>下肢左右平衡度</span><strong id="lowerBal"></strong></div>
+<div class="stat"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4c2 0 3 2.5 3 5.5S9 15 7 15 4 12.5 4 9.5 5 4 7 4zM14 9c2 0 3 2.5 3 5.5S16 20 14 20s-3-2.5-3-5.5S12 9 14 9z"/></svg></span><br><span>總踏階次數</span><strong id="totalSteps"></strong></div>
+<div class="stat"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><br><span>平均反應間隔</span><strong id="avgGap"></strong></div>
+<div class="stat"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4c2 0 3 2.5 3 5.5S9 15 7 15 4 12.5 4 9.5 5 4 7 4zM14 9c2 0 3 2.5 3 5.5S16 20 14 20s-3-2.5-3-5.5S12 9 14 9z"/></svg></span><br><span>上肢左右平衡度</span><strong id="upperBal"></strong></div>
+<div class="stat"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4c2 0 3 2.5 3 5.5S9 15 7 15 4 12.5 4 9.5 5 4 7 4zM14 9c2 0 3 2.5 3 5.5S16 20 14 20s-3-2.5-3-5.5S12 9 14 9z"/></svg></span><br><span>下肢左右平衡度</span><strong id="lowerBal"></strong></div>
 </div>
 <p style="margin-top:12px;font-size:14px;" id="limbAvg"></p>
-<p style="font-size:14px;">門檻事件：<span id="events"></span></p>
+<p style="font-size:14px;"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></span>門檻事件：<span id="events"></span></p>
 </div>
 
 <div class="card">
-<h2>2. T13 前後測統計與白話成效報告</h2>
+<h2><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/><path d="M4 20h16"/></svg></span>2. T13 前後測統計與白話成效報告</h2>
 <p id="statsLine"></p>
 <p><strong>給家屬的白話說明：</strong><span id="plainFamily"></span></p>
 <p><strong>給評鑑委員的佐證摘要：</strong><span id="plainEval"></span></p>
-<p class="note">審閱狀態：<span id="reviewStatus"></span></p>
+<p class="note"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>審閱狀態：<span id="reviewStatus"></span></p>
 </div>
 
 <div class="card">
-<h2>3. 互動試算：修改前後測數據，重新產生報告</h2>
+<h2><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg></span>3. 互動試算：修改前後測數據，重新產生報告</h2>
 <p class="note">以下邏輯與 <code>src/cGroupRehabPipeline.js</code> 相同（平均、樣本標準差、變化率、對稱度），已改寫為瀏覽器可執行的內嵌 JavaScript；原始 Node.js 版請用 <code>node scripts/runDemo.js</code> 執行。</p>
-<label for="preInput">前測每週踏階次數（以逗號分隔）</label>
+<label for="preInput"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4c2 0 3 2.5 3 5.5S9 15 7 15 4 12.5 4 9.5 5 4 7 4zM14 9c2 0 3 2.5 3 5.5S16 20 14 20s-3-2.5-3-5.5S12 9 14 9z"/></svg></span>前測每週踏階次數（以逗號分隔）</label>
 <input id="preInput" value="24, 26, 22, 25, 23" />
-<label for="postInput">後測每週踏階次數（以逗號分隔）</label>
+<label for="postInput"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4c2 0 3 2.5 3 5.5S9 15 7 15 4 12.5 4 9.5 5 4 7 4zM14 9c2 0 3 2.5 3 5.5S16 20 14 20s-3-2.5-3-5.5S12 9 14 9z"/></svg></span>後測每週踏階次數（以逗號分隔）</label>
 <input id="postInput" value="34, 36, 33, 38, 35" />
-<button id="recalcBtn" type="button">重新計算</button>
+<button id="recalcBtn" type="button"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg></span>重新計算</button>
 <p id="recalcResult" style="margin-top:12px;"></p>
 </div>
 
 <div class="card">
-<h2>4. 數據來源與限制</h2>
+<h2><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v5M12 18h.01"/></svg></span>4. 數據來源與限制</h2>
 <p class="note">本頁數據內嵌自 <code>data/exports/2026-12-09_C組T11+T13成效報告.json</code>（Case_A01，2026-12-09 匯出）。原始靜態儀表板見 <code>data/exports/c_group_rehab_dashboard.html</code>。ESP32 韌體（<code>firmware/ESP32_LimbFit.ino</code>）無法在瀏覽器中執行，須以 Arduino IDE 上傳至實體 ESP32 板子。</p>
 </div>
 
