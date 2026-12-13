@@ -18,7 +18,7 @@
 | `firmware/config.h` | 韌體設定：Wi-Fi／MQTT、腳位、PWM、校正與門檻參數。 |
 | `data/exports/2026-12-09_C組T11+T13成效報告.json` | 2026-12-09 匯出的成效報告（Case_A01：總踏階 42 次、上肢平衡度 92%、下肢平衡度 96%、前後測 +46.7%）。 |
 | `data/exports/c_group_rehab_dashboard.html` | 由 `runDemo.js` 產出的靜態儀表板（原始匯出檔，保留備查）。 |
-| `docs/程式及步驟.docx` | 程式與操作步驟說明文件（原文檔移至 `docs/`）。 |
+| `docs/程式及步驟.md` | 程式與操作步驟說明文件（原文檔移至 `docs/`）。 |
 
 ## 使用方式 / 安裝步驟
 
