@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <title>C組 踏階復健遊戲（Muscle Training Game）＋ T13 成效報告</title>
 <style>
 body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; padding: 24px; background: #f8fafc; color: #1e293b; max-width: 960px; margin: 0 auto;}
@@ -235,6 +236,11 @@ body{max-width:none!important;width:100%;overflow-x:clip;font-size:clamp(16.5px,
 <button type="button" onclick="window.__readGameHistory&&window.__readGameHistory()">重新讀取成績</button>
 </div>
 </div>
+<div class="card">
+<h2>踏階計數即時面板（T11）</h2>
+<p class="note">與上方遊戲整合的 FSR 踏階計數：總踏階次數、上次間隔（反應時間）與換算節奏作為成效指標，與下方 T13 前後測報告銜接。真實資料經 MQTT <code>t11/step</code> 每 5 秒上傳；無裝置時可用模擬演示（非真實感測資料，左右腳僅為示意）。</p>
+<div id="stepCounterMount"></div>
+</div>
 
 <div class="card">
 <h2><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>1. 今日復健遊戲即時彙整（<span id="caseIdLabel"></span>）</h2>
@@ -401,5 +407,7 @@ renderReport(EXPORT_DATA.sessionSummary, report);
 out.textContent = `已重新計算：前測平均 ${report.stats.preMean} 次 → 後測平均 ${report.stats.postMean} 次，變化率 +${report.stats.changePct}%。上方第 2 節已同步更新。`;
 });
 </script>
+<script src="js/step-counter.js"></script>
+<script>StepCounter.mount(document.getElementById("stepCounterMount"));</script>
 </body>
 </html>
