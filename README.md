@@ -73,7 +73,7 @@ npm run demo
 
 ## 踏階復健遊戲整合（Muscle Training Game）
 
-C 組儀表板新增「踏階復健遊戲與成績回饋」區塊，連結至 T11 repo 整合的遊戲頁（單一來源，不複製分叉）：https://tsengmo.github.io/t11-step-rehab-game/game/
+C 組儀表板新增「踏階復健遊戲與成績回饋」區塊，連結至 T11 repo 整合的遊戲頁（單一來源，不複製分叉）：https://tsengmo.github.io/t11-step-rehab-game/
 
 - 遊戲感測介面 `DL/limbfit/event`、`DL/limbfit/force` 與本 repo `firmware/ESP32_LimbFit.ino` 對應。
 - 遊戲成績（各模式最近 10 次）存於瀏覽器 localStorage `limbFitHistory_v2`；C 組頁面與遊戲同網域（tsengmo.github.io），同一瀏覽器可自動讀出最近成績，作為 T13 前後測／參與度追蹤原始紀錄，正式報告仍以匯出 JSON 與專業審閱為準。
