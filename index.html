@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>C組 T11+T13 踏階與四肢復健成效儀表板</title>
+<title>C組 踏階復健遊戲（Muscle Training Game）＋ T13 成效報告</title>
 <style>
 body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; padding: 24px; background: #f8fafc; color: #1e293b; max-width: 960px; margin: 0 auto;}
 h1, h2 { color: #1f4e78;}
@@ -217,10 +217,24 @@ body{max-width:none!important;width:100%;overflow-x:clip;font-size:clamp(16.5px,
 </style>
 </head>
 <body>
-<header class="app-header"><div class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 38h8V30h8v-8h8V14h8"/><path d="M8 38V30M16 30V22M24 22V14"/></svg></div><div class="app-titles"><div class="app-name">C組 T11+T13 踏階與四肢復健成效儀表板</div><div class="app-sub">115 智慧雨林人才培育計畫 · C組</div></div><span class="app-badge">瀏覽器版 · 離線可用</span></header>
+<header class="app-header"><div class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 38h8V30h8v-8h8V14h8"/><path d="M8 38V30M16 30V22M24 22V14"/></svg></div><div class="app-titles"><div class="app-name">C組 踏階復健遊戲 ＋ 成效報告</div><div class="app-sub">115 智慧雨林人才培育計畫 · C組</div></div><span class="app-badge">Muscle Training Game · T11＋T13</span></header>
 <main class="app-main">
-<h1><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4c2 0 3 2.5 3 5.5S9 15 7 15 4 12.5 4 9.5 5 4 7 4zM14 9c2 0 3 2.5 3 5.5S16 20 14 20s-3-2.5-3-5.5S12 9 14 9z"/></svg></span>Capstone C組：T11 踏階／LimbFit 遊戲 ＋ T13 統計白話成效報告</h1>
+<h1><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4c2 0 3 2.5 3 5.5S9 15 7 15 4 12.5 4 9.5 5 4 7 4zM14 9c2 0 3 2.5 3 5.5S16 20 14 20s-3-2.5-3-5.5S12 9 14 9z"/></svg></span>Capstone C組：Muscle Training Game 踏階復健遊戲 ＋ T13 成效報告</h1>
 <div class="warn" id="disclaimer"></div>
+
+<div class="card" style="padding:0;overflow:hidden">
+<div style="background:linear-gradient(135deg,#1B1F3B,#2b3263);color:#fff;padding:22px 24px;text-align:center">
+<div style="font-size:26px;font-weight:800">Muscle Training Game 踏階復健遊戲</div>
+<p style="margin:8px auto 14px;max-width:720px;opacity:.92">四肢（左/右手、左/右腳）力感測爬階：Light / Medium / Heavy Force 模式與 30 秒挑戰。無硬體可用下方 Demo pads 或鍵盤 A S Z X 試玩；ESP32 LimbFit 經 MQTT <code>DL/limbfit/event</code> 送出施力事件。</p>
+<a href="https://tsengmo.github.io/t11-step-rehab-game/" target="_blank" rel="noopener" style="display:inline-block;padding:12px 24px;background:#f59e0b;color:#1B1F3B;border-radius:10px;text-decoration:none;font-weight:800">▶ 全螢幕開啟遊戲</a>
+</div>
+<iframe src="https://tsengmo.github.io/t11-step-rehab-game/" title="Muscle Training Game" loading="lazy" allow="fullscreen" style="display:block;width:100%;height:min(78vh,760px);min-height:560px;border:0;background:#1B1F3B"></iframe>
+<div style="padding:16px 20px">
+<p class="note" style="margin:0 0 10px"><strong>成績回饋成效報告：</strong>遊戲成績（各模式最近 10 次）存於瀏覽器 localStorage <code>limbFitHistory_v2</code>，與本頁同網域；在上方嵌入遊戲玩完一局後，按「重新讀取成績」即可顯示，作為 T13 前後測與參與度追蹤原始紀錄。正式成效報告仍以匯出 JSON 與專業人員審閱為準。</p>
+<div id="gameHistory"><p class="note">尚無本機遊戲成績：先在上方遊戲玩一局，再按重新讀取。</p></div>
+<button type="button" onclick="window.__readGameHistory&&window.__readGameHistory()">重新讀取成績</button>
+</div>
+</div>
 
 <div class="card">
 <h2><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>1. 今日復健遊戲即時彙整（<span id="caseIdLabel"></span>）</h2>
@@ -259,16 +273,8 @@ body{max-width:none!important;width:100%;overflow-x:clip;font-size:clamp(16.5px,
 </div>
 
 
-<div class="card">
-<h2>5. 踏階復健遊戲（Muscle Training Game）與成績回饋</h2>
-<p>遊戲本體整合於 T11 repo（單一來源，避免兩份分叉）：</p>
-<p><a href="https://tsengmo.github.io/t11-step-rehab-game/" style="display:inline-block;padding:10px 18px;background:#2563eb;color:#fff;border-radius:10px;text-decoration:none;font-weight:700">▶ 開啟踏階復健遊戲</a></p>
-<p class="note">玩法：四肢力感測爬階（Light/Medium/Heavy）與 30 秒挑戰；無硬體可用 Demo pads 或鍵盤 A S Z X。ESP32 LimbFit 經 MQTT <code>DL/limbfit/event</code>、<code>DL/limbfit/force</code> 送出施力事件，即本頁成效彙整的感測來源之一。</p>
-<p class="note"><strong>成績如何回饋成效報告：</strong>遊戲每局成績（爬階用時／30 秒步數，各模式最近 10 次）存於瀏覽器 localStorage <code>limbFitHistory_v2</code>。本頁與遊戲同屬 tsengmo.github.io 網域，同一瀏覽器玩過後，下方會自動讀出最近成績，作為 T13 前後測與參與度追蹤的原始紀錄；正式成效報告仍以匯出 JSON 與專業人員審閱為準。</p>
-<div id="gameHistory"><p class="note">尚無本機遊戲成績：先到上方連結玩一局，再回本頁重新整理即可看到最近 10 次。</p></div>
-</div>
 <script>
-(function(){
+window.__readGameHistory=function(){
   try{
     var store=JSON.parse(localStorage.getItem('limbFitHistory_v2')||'{}');
     var labels={light:'Light Force',medium:'Medium Force',heavy:'Heavy Force',timed30:'30-Second Challenge'};
@@ -282,7 +288,8 @@ body{max-width:none!important;width:100%;overflow-x:clip;font-size:clamp(16.5px,
     });
     if(html)document.getElementById('gameHistory').innerHTML=html;
   }catch(e){}
-})();
+};
+window.__readGameHistory();
 </script>
 
 </main>

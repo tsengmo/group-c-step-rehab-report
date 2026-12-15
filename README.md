@@ -1,8 +1,13 @@
-# C 組：T11 踏階遊戲 ＋ T13 成效報告（四肢壓力復健）
+# C 組：踏階復健遊戲（Muscle Training Game）＋ T13 成效報告
 
 ## 簡介
 
-本專案為 115 智慧雨林人才培育計畫 C 組的整合成果，結合 **T11 踏階／四肢壓力復健遊戲**與 **T13 統計分析與白話成效報告**。硬體端以 ESP32 驅動四路 HX711 壓力感測器（左手／右手／左腳／右腳）與四路 PWM LED 互動回饋，透過 MQTT 上傳施力與事件數據；軟體端（Node.js）彙整單次遊戲數據，計算四肢平均施力、左右平衡度與踏階反應間隔，並以前後測統計產出給家屬的白話說明與給評鑑委員的佐證摘要（B17 自我照顧與運動成效）。
+本專案為 115 智慧雨林人才培育計畫 C 組整合成果，以 **Muscle Training Game 踏階復健遊戲**為主體，結合 **T13 統計分析與白話成效報告**：長輩以四肢（左/右手、左/右腳）力感測爬階遊戲進行復健訓練，遊戲成績回饋成效追蹤；硬體端 ESP32 四路 HX711 壓力感測＋PWM LED 回饋，經 MQTT 上傳施力與事件；軟體端彙整遊戲數據，計算四肢平均施力、左右平衡度與反應間隔，並以前後測統計產出白話說明與評鑑佐證摘要（B17）。
+
+- **C 組頁（遊戲嵌入＋成效報告）**：https://tsengmo.github.io/group-c-step-rehab-report/ —— 頁面最上方即嵌入遊戲（iframe 連 T11 單一來源，不複製分叉），下方為即時彙整、T13 前後測白話報告與互動試算。
+- **遊戲本體（T11 repo 根目錄）**：https://tsengmo.github.io/t11-step-rehab-game/ —— Light/Medium/Heavy Force 模式、30 秒挑戰、Demo pads／鍵盤 A S Z X 無硬體試玩。
+- **成績回饋**：遊戲成績（各模式最近 10 次）存 localStorage `limbFitHistory_v2`，與 C 組頁同網域，玩完按「重新讀取成績」即顯示，作為 T13 前後測／參與度原始紀錄。
+- **感測介面**：MQTT `DL/limbfit/event`（如 `LH1`、`RF3`）、`DL/limbfit/force`、`DL/limbfit/status`、`DL/limbfit/cmd`，與 `firmware/ESP32_LimbFit.ino` 對應。
 
 > ⚠️ **非診斷聲明**：本成效報告為運動數據統計與 AI 白話轉譯草稿，僅供復健追蹤與評鑑佐證參考，**不構成醫療診斷**；須由護理師／社工／物理治療師審閱確認。
 
@@ -36,7 +41,7 @@ npm run demo
 
 ### 瀏覽器版（無需安裝）
 
-直接用瀏覽器開啟根目錄的 `index.html`（或部署到 GitHub Pages 等靜態空間）。頁面會顯示內嵌的 Case_A01 成效數據，並可修改「前測／後測每週踏階次數」後按「重新計算」即時產生新的白話報告。**韌體（ESP32）無法在瀏覽器中執行**，瀏覽器版僅涵蓋 JS 資料分析與報告部分。
+開啟 https://tsengmo.github.io/group-c-step-rehab-report/ ：最上方嵌入 Muscle Training Game 可直接遊玩（成績同網域讀取），下方顯示內嵌的 Case_A01 成效數據，並可修改「前測／後測每週踏階次數」後按「重新計算」即時產生新的白話報告。**韌體（ESP32）無法在瀏覽器中執行**，瀏覽器版僅涵蓋 JS 資料分析與報告部分。
 
 ### 韌體部分（ESP32，Arduino IDE）
 
@@ -71,9 +76,3 @@ npm run demo
 - **資料格式**：JSON 成效報告、MQTT JSON 訊息、靜態 HTML 儀表板
 
 
-## 踏階復健遊戲整合（Muscle Training Game）
-
-C 組儀表板新增「踏階復健遊戲與成績回饋」區塊，連結至 T11 repo 整合的遊戲頁（單一來源，不複製分叉）：https://tsengmo.github.io/t11-step-rehab-game/
-
-- 遊戲感測介面 `DL/limbfit/event`、`DL/limbfit/force` 與本 repo `firmware/ESP32_LimbFit.ino` 對應。
-- 遊戲成績（各模式最近 10 次）存於瀏覽器 localStorage `limbFitHistory_v2`；C 組頁面與遊戲同網域（tsengmo.github.io），同一瀏覽器可自動讀出最近成績，作為 T13 前後測／參與度追蹤原始紀錄，正式報告仍以匯出 JSON 與專業審閱為準。
