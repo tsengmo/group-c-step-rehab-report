@@ -70,3 +70,11 @@ npm run demo
 - **前端**：原生 HTML / CSS / JavaScript（瀏覽器版 `index.html`，無框架、無建置步驟）
 - **資料格式**：JSON 成效報告、MQTT JSON 訊息、靜態 HTML 儀表板
 
+
+## 踏階復健遊戲整合（Muscle Training Game）
+
+C 組儀表板新增「踏階復健遊戲與成績回饋」區塊，連結至 T11 repo 整合的遊戲頁（單一來源，不複製分叉）：https://tsengmo.github.io/t11-step-rehab-game/game/
+
+- 遊戲感測介面 `DL/limbfit/event`、`DL/limbfit/force` 與本 repo `firmware/ESP32_LimbFit.ino` 對應。
+- 遊戲成績（各模式最近 10 次）存於瀏覽器 localStorage `limbFitHistory_v2`；C 組頁面與遊戲同網域（tsengmo.github.io），同一瀏覽器可自動讀出最近成績，作為 T13 前後測／參與度追蹤原始紀錄，正式報告仍以匯出 JSON 與專業審閱為準。
+- **出處**：原作程達隆老師 [DL-Cheng/moon](https://github.com/DL-Cheng/moon)（https://dl-cheng.github.io/moon/ ），遊戲程式與美術為原作者作品。原 repo 未附 LICENSE，公開再散布前建議先取得老師同意。

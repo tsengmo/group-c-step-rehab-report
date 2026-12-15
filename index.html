@@ -258,6 +258,34 @@ body{max-width:none!important;width:100%;overflow-x:clip;font-size:clamp(16.5px,
 <p class="note">本頁數據內嵌自 <code>data/exports/2026-12-09_C組T11+T13成效報告.json</code>（Case_A01，2026-12-09 匯出）。原始靜態儀表板見 <code>data/exports/c_group_rehab_dashboard.html</code>。ESP32 韌體（<code>firmware/ESP32_LimbFit.ino</code>）無法在瀏覽器中執行，須以 Arduino IDE 上傳至實體 ESP32 板子。</p>
 </div>
 
+
+<div class="card">
+<h2>5. 踏階復健遊戲（Muscle Training Game）與成績回饋</h2>
+<p>遊戲本體整合於 T11 repo（單一來源，避免兩份分叉）：</p>
+<p><a href="https://tsengmo.github.io/t11-step-rehab-game/game/" style="display:inline-block;padding:10px 18px;background:#2563eb;color:#fff;border-radius:10px;text-decoration:none;font-weight:700">▶ 開啟踏階復健遊戲</a></p>
+<p class="note">玩法：四肢力感測爬階（Light/Medium/Heavy）與 30 秒挑戰；無硬體可用 Demo pads 或鍵盤 A S Z X。ESP32 LimbFit 經 MQTT <code>DL/limbfit/event</code>、<code>DL/limbfit/force</code> 送出施力事件，即本頁成效彙整的感測來源之一。</p>
+<p class="note"><strong>成績如何回饋成效報告：</strong>遊戲每局成績（爬階用時／30 秒步數，各模式最近 10 次）存於瀏覽器 localStorage <code>limbFitHistory_v2</code>。本頁與遊戲同屬 tsengmo.github.io 網域，同一瀏覽器玩過後，下方會自動讀出最近成績，作為 T13 前後測與參與度追蹤的原始紀錄；正式成效報告仍以匯出 JSON 與專業人員審閱為準。</p>
+<div id="gameHistory"><p class="note">尚無本機遊戲成績：先到上方連結玩一局，再回本頁重新整理即可看到最近 10 次。</p></div>
+<p class="note"><small>原作：程達隆老師 <a href="https://github.com/DL-Cheng/moon" target="_blank" rel="noopener">DL-Cheng/moon</a>（<a href="https://dl-cheng.github.io/moon/" target="_blank" rel="noopener">原始網站</a>），遊戲程式與美術為原作者作品。</small></p>
+</div>
+<script>
+(function(){
+  try{
+    var store=JSON.parse(localStorage.getItem('limbFitHistory_v2')||'{}');
+    var labels={light:'Light Force',medium:'Medium Force',heavy:'Heavy Force',timed30:'30-Second Challenge'};
+    var html='';
+    Object.keys(labels).forEach(function(k){
+      var list=Array.isArray(store[k])?store[k]:[];
+      if(!list.length)return;
+      html+='<p><strong>'+labels[k]+'</strong>（最近 '+list.length+' 次）：'+list.map(function(it){
+        return it.mode==='timed'?(it.reps+' 步'):((it.ms/1000).toFixed(1)+' 秒');
+      }).join('、')+'</p>';
+    });
+    if(html)document.getElementById('gameHistory').innerHTML=html;
+  }catch(e){}
+})();
+</script>
+
 </main>
 <script>
 // ---- 內嵌數據（來自 data/exports/2026-12-09_C組T11+T13成效報告.json） ----
