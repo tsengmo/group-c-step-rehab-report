@@ -1,6 +1,6 @@
 /* T11 踏階計數面板（共用邏輯）：遊戲頁抽屜、dashboard.html、C 組、toolkit 共用同一份。
    行為與原 dashboard.html 一致：MQTT topic t11/step，每 5 秒 {"steps":總次數,"gap":間隔秒}；
-   模擬按鈕只在本頁顯示，收到真實 MQTT 後自動切回真實資料（真實資料無左右腳欄位）。 */
+   模擬按鈕四肢（左手/右手/左腳/右腳）只在本頁顯示，收到真實 MQTT 後自動切回真實資料（真實資料無肢體欄位）。 */
 (function (global) {
   'use strict';
   var TOPIC = 't11/step';
@@ -18,7 +18,8 @@
     '.sc-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:2px 24px;background:rgba(127,127,127,.08);border-radius:12px;padding:12px 16px}',
     '.sc-rows div{padding:2px 0}',
     '.sc-sim{background:rgba(43,108,176,.10);border-left:4px solid #2b6cb0;border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px}',
-    '.sc-sim button{background:#2b6cb0;color:#fff;border:none;padding:9px 16px;font-size:15px;font-weight:600;cursor:pointer;border-radius:8px;margin:6px 8px 6px 0}',
+    '.sc-sim-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:8px 0}',
+    '.sc-sim button{background:#2b6cb0;color:#fff;border:none;padding:10px 12px;font-size:15px;font-weight:600;cursor:pointer;border-radius:8px;width:100%}',
     '.sc-sim button:hover{background:#2c5282}',
     '.sc-sim button:active{transform:scale(.98)}',
     '.sc-note{font-size:13.5px;opacity:.85;margin:10px 0}',
@@ -40,13 +41,17 @@
       '<div>總踏階次數：<strong data-sc="steps2">--</strong></div>' +
       '<div>上次踏階間隔（反應時間）：<strong data-sc="gap">--</strong> 秒</div>' +
       '<div>換算節奏：<strong data-sc="pace">--</strong> 步／分鐘（由間隔換算，間隔為 0 時不顯示）</div>' +
-      '<div>最近一次左右腳：<strong data-sc="side">--</strong>（左右腳僅顯示於裝置 OLED，未經 MQTT 上傳；模擬時為示意）</div>' +
+      '<div>最近一次肢體：<strong data-sc="side">--</strong>（肢體僅顯示於裝置 OLED，未經 MQTT 上傳；模擬時為示意）</div>' +
       '<div>最後更新時間：<span data-sc="lastTime">--</span></div>' +
       '</div>' +
       '<div class="sc-sim"><strong>模擬演示（非真實感測資料）：</strong><br>' +
-      '<button type="button" data-sc="simL">模擬左腳踏階</button>' +
-      '<button type="button" data-sc="simR">模擬右腳踏階</button>' +
-      '<div>模擬只在本頁顯示，左右腳標示亦僅為示意；收到真實 MQTT 訊息後自動切回真實資料（真實資料無左右腳欄位）。</div></div>' +
+      '<div class="sc-sim-btns">' +
+      '<button type="button" data-sc="simLH">模擬左手</button>' +
+      '<button type="button" data-sc="simRH">模擬右手</button>' +
+      '<button type="button" data-sc="simLF">模擬左腳</button>' +
+      '<button type="button" data-sc="simRF">模擬右腳</button>' +
+      '</div>' +
+      '<div>模擬只在本頁顯示，肢體標示亦僅為示意；收到真實 MQTT 訊息後自動切回真實資料（真實資料無肢體欄位）。</div></div>' +
       (opts.notes ?
         '<div class="sc-note"><strong>資料來源：</strong>MQTT Topic：<code>t11/step</code>，每 5 秒上傳一次，Payload：<code>{"steps": &lt;總次數&gt;, "gap": &lt;間隔秒數，1 位小數&gt;}</code>。' +
         '任一踏板讀值超過閾值（左 GPIO32、右 GPIO33，預設 2000）且距上次 &gt; 0.3 秒防抖即計數一次。' +
@@ -75,16 +80,19 @@
       box.className = 'sc-status ' + cls;
       box.innerText = text;
     }
-    function simStep(side) {
+    var LIMBS = { LH: '左手', RH: '右手', LF: '左腳', RF: '右腳' };
+    function simStep(limb) {
+      var name = LIMBS[limb] || limb;
       var steps = (lastSteps === null ? 0 : lastSteps) + 1;
       lastSteps = steps;
       var gap = (0.8 + Math.random() * 0.7).toFixed(1);
-      render(steps, gap, side === 'L' ? '左腳（模擬示意）' : '右腳（模擬示意）');
-      setStatus('模擬演示中：' + (side === 'L' ? '左腳' : '右腳') + '踏階（非真實資料）', 'sc-demo');
-      log('模擬' + (side === 'L' ? '左腳' : '右腳') + '踏階，總次數 ' + steps + '，間隔 ' + gap + ' 秒', '模擬');
+      render(steps, gap, name + '（模擬示意）');
+      setStatus('模擬演示中：' + name + '（非真實資料）', 'sc-demo');
+      log('模擬' + name + '，總次數 ' + steps + '，間隔 ' + gap + ' 秒', '模擬');
     }
-    q('simL').addEventListener('click', function () { simStep('L'); });
-    q('simR').addEventListener('click', function () { simStep('R'); });
+    ['LH', 'RH', 'LF', 'RF'].forEach(function (limb) {
+      q('sim' + limb).addEventListener('click', function () { simStep(limb); });
+    });
 
     if (typeof global.mqtt === 'undefined') {
       setStatus('離線模式：MQTT 未載入，可用下方模擬演示', 'sc-waiting');
