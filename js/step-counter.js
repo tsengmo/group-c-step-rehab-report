@@ -41,7 +41,7 @@
       '<div>總踏階次數：<strong data-sc="steps2">--</strong></div>' +
       '<div>上次踏階間隔（反應時間）：<strong data-sc="gap">--</strong> 秒</div>' +
       '<div>換算節奏：<strong data-sc="pace">--</strong> 步／分鐘（由間隔換算，間隔為 0 時不顯示）</div>' +
-      '<div>最近一次肢體：<strong data-sc="side">--</strong>（肢體僅顯示於裝置 OLED，未經 MQTT 上傳；模擬時為示意）</div>' +
+      '<div>最近一次肢體：<strong data-sc="side">--</strong>（真實資料無肢體欄位，肢體標示僅模擬示意）</div>' +
       '<div>最後更新時間：<span data-sc="lastTime">--</span></div>' +
       '</div>' +
       '<div class="sc-sim"><strong>模擬演示（非真實感測資料）：</strong><br>' +
