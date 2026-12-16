@@ -2,8 +2,8 @@
 
 // ================= 網路與 MQTT 設定 =================
 #define USE_WIFI 1
-const char* WIFI_SSID = "WiFi名稱";
-const char* WIFI_PASS = "***";
+const char* WIFI_SSID = "YOUR_WIFI_SSID";
+const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
 const char* MQTT_HOST = "broker.emqx.io";
 const int   MQTT_PORT = 1883;
 const uint32_t WIFI_START_DELAY_MS = 1500;

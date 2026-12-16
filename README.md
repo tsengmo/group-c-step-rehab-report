@@ -47,7 +47,7 @@ npm run demo
 
 1. 以 Arduino IDE 開啟 `firmware/ESP32_LimbFit.ino`（同目錄的 `config.h` 會一併載入）。
 2. 安裝 ESP32 開發板支援（ESP32 Core v2.x 或 v3.x 皆可，程式已相容兩版 LEDC API）與函式庫：**PubSubClient**（MQTT）、內建的 `WiFi.h`。
-3. 編輯 `firmware/config.h`，將 `WIFI_SSID`、`WIFI_PASS` 改為實際場域的 Wi-Fi 名稱與密碼（**僅支援 2.4 GHz Wi-Fi**，5 GHz 無法連線）。檔案內目前僅為佔位符（`WiFi名稱`／`***`），請勿將真實密碼提交至公開儲存庫。
+3. 編輯 `firmware/config.h`，將 `WIFI_SSID`、`WIFI_PASS` 改為實際場域的 Wi-Fi 名稱與密碼（**僅支援 2.4 GHz Wi-Fi**，5 GHz 無法連線）。檔案內目前僅為佔位符（`YOUR_WIFI_SSID`／`YOUR_WIFI_PASSWORD`），請勿將真實密碼提交至公開儲存庫。
 4. 依下表接線後上傳；開機時 LED 會閃爍 3 次表示啟動，序列埠（115200 baud）可看偵測結果、電池電量與重開機原因。序列埠指令：`t` 重新歸零（tare）、`d` 印出即時重量與電池。
 
 ## 硬體接線
