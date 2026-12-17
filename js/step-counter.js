@@ -55,7 +55,7 @@
       (opts.notes ?
         '<div class="sc-note"><strong>資料來源：</strong>MQTT Topic：<code>t11/step</code>，每 5 秒上傳一次，Payload：<code>{"steps": &lt;總次數&gt;, "gap": &lt;間隔秒數，1 位小數&gt;}</code>。' +
         '任一踏板讀值超過閾值（左 GPIO32、右 GPIO33，預設 2000）且距上次 &gt; 0.3 秒防抖即計數一次。' +
-        '韌體預設 MQTT Broker 是區網 <code>192.168.0.100:1883</code>，要讓資料出現在本頁，須把 <code>.ino</code> 的 <code>MQTT_IP</code> 改為 <code>broker.emqx.io</code> 後重新上傳韌體。踏階高度與扶手須經物理治療或護理人員評估。</div>' : '') +
+        '韌體 MQTT Broker 為公開 <code>broker.emqx.io:1883</code>，Wi-Fi 走三層配網（記憶上次網路 → 預設清單 → 熱點 <code>T11-Setup</code> 繁中配網頁），換 Wi-Fi 不用重燒。踏階高度與扶手須經物理治療或護理人員評估。</div>' : '') +
       '<div class="sc-log" data-sc="log">（尚無訊息）</div>' +
       '</div>';
 
@@ -105,6 +105,7 @@
         log('已連線至 ' + BROKER + '，訂閱 ' + TOPIC, '系統');
       });
       client.on('message', function (topic, message) {
+        if (message.toString().indexOf('WIFI_') === 0) return; // Wi-Fi 設定回覆，非踏階數據
         try {
           var data = JSON.parse(message.toString());
           if (data.steps === undefined) { log('收到無法解析的訊息：' + message.toString(), 'MQTT'); return; }

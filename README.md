@@ -46,8 +46,8 @@ npm run demo
 ### 韌體部分（ESP32，Arduino IDE）
 
 1. 以 Arduino IDE 開啟 `firmware/ESP32_LimbFit.ino`（同目錄的 `config.h` 會一併載入）。
-2. 安裝 ESP32 開發板支援（ESP32 Core v2.x 或 v3.x 皆可，程式已相容兩版 LEDC API）與函式庫：**PubSubClient**（MQTT）、內建的 `WiFi.h`。
-3. 編輯 `firmware/config.h`，將 `WIFI_SSID`、`WIFI_PASS` 改為實際場域的 Wi-Fi 名稱與密碼（**僅支援 2.4 GHz Wi-Fi**，5 GHz 無法連線）。檔案內目前僅為佔位符（`YOUR_WIFI_SSID`／`YOUR_WIFI_PASSWORD`），請勿將真實密碼提交至公開儲存庫。
+2. 安裝 ESP32 開發板支援（ESP32 Core v2.x 或 v3.x 皆可，程式已相容兩版 LEDC API）與函式庫：**PubSubClient**（MQTT）、**WiFiManager**（作者 tzapu，三層配網用）、內建的 `WiFi.h`／`Preferences.h`。
+3. Wi-Fi 不用改程式：燒錄後裝置走三層配網（記憶上次網路 → `config.h` 的 `DEFAULT_WIFI_LIST` 預設清單 → 熱點 `GroupC-Setup` 繁中配網頁，見下節）。**僅支援 2.4 GHz Wi-Fi**，5 GHz 無法連線。預設清單目前僅為佔位符（`YOUR_WIFI_SSID`／`YOUR_WIFI_PASSWORD`，會自動跳過），請勿將真實密碼提交至公開儲存庫。
 4. 依下表接線後上傳；開機時 LED 會閃爍 3 次表示啟動，序列埠（115200 baud）可看偵測結果、電池電量與重開機原因。序列埠指令：`t` 重新歸零（tare）、`d` 印出即時重量與電池。
 
 ## 硬體接線
@@ -66,7 +66,20 @@ npm run demo
 - 校正：`COUNTS_PER_KG` 四路皆 22800 counts/kg（需依實際荷重元校正）
 - 門檻事件：`LEVEL_KG = {0.5, 1.0, 1.5} kg`，釋放門檻 `RELEASE_KG = 0.15 kg`，事件最小間隔 400 ms；事件以 `LH1`、`RF2` 等格式發布
 - Wi-Fi 安全啟動：延遲 1500 ms 後才啟動 Wi-Fi，並將發射功率降至 8.5 dBm，避免弱電源瞬間壓降觸發 Brownout 重啟；另有重開機原因印出（Brownout / WDT / Panic）便於排錯
-- MQTT：`broker.emqx.io:1883`（公開測試 broker）；主題 `DL/limbfit/force`（每 200 ms，LH/RH/LF/RF 百分比 JSON）、`DL/limbfit/event`（門檻事件）、`DL/limbfit/status`（每 10 s， retained，含電池 % 與 mV）、`DL/limbfit/cmd`（訂閱，收到 `tare` 即重新歸零）；T11 踏階遊戲另用主題 `t11/step`
+- MQTT：`broker.emqx.io:1883`（公開測試 broker）；主題 `DL/limbfit/force`（每 200 ms，LH/RH/LF/RF 百分比 JSON）、`DL/limbfit/event`（門檻事件）、`DL/limbfit/status`（每 10 s， retained，含電池 % 與 mV）、`DL/limbfit/cmd`（訂閱，收到 `tare` 即重新歸零，另收 Wi-Fi 遠端切換指令 `CMD_SCAN_WIFI`／`CMD_SET_WIFI:`）；T11 踏階遊戲另用主題 `t11/step`
+
+## Wi-Fi 三層配網（免改程式換 Wi-Fi）
+
+韌體（`firmware/ESP32_LimbFit.ino`＋`firmware/config.h`）已套三層配網，換 Wi-Fi 不用改程式重燒：
+
+1. **記憶上次網路**：Preferences 記住上次成功連上的 Wi-Fi，開機先試連 10 秒。
+2. **預設清單**：`DEFAULT_WIFI_LIST` 逐組試連（公開版只有 placeholder `YOUR_WIFI_SSID`／`YOUR_WIFI_PASSWORD`，會自動跳過；自己燒錄版可填常用熱點，但真密碼切勿推上公開 repo）。
+3. **配網熱點**：都連不上時裝置開熱點 `GroupC-Setup`（密碼 `12345678`），手機連上後開 `192.168.4.1` 選網路輸密碼，成功後存入 Preferences。配網頁為繁體中文介面（WiFiManager 內建語言無中文，故以 `setTitle`＋`setCustomHeadElement` 注入 JS 翻譯按鈕／標籤／placeholder，只注入 script 不注入 style 以免覆蓋原 CSS；裝置資訊頁少數技術名詞保留英文）。
+
+- **遠端切換**：裝置已連網時，儀表板「Wi-Fi 設定」區塊經 MQTT 指令 topic `DL/limbfit/cmd` 送 `CMD_SCAN_WIFI`（裝置以 `WIFI_LIST:` 清單回狀態 topic `DL/limbfit/status`）與 `CMD_SET_WIFI:<ssid>|<password>`（試連 15 秒，成功寫入 Preferences 並回 `WIFI_SWITCH_OK:<ssid>`，失敗自動退回原 Wi-Fi 並回 `WIFI_SWITCH_FAIL`）。既有狀態 topic 與 payload 格式不變。
+- **重置配網**：長按 BOOT 鍵（GPIO0）3 秒清除配網紀錄並重啟，重新進入配網。
+- **需安裝函式庫**：Arduino Library Manager 安裝 **WiFiManager**（作者 tzapu）與 **PubSubClient**；`WiFi.h`、`Preferences.h` 為 ESP32 核心內建。
+- **注意**：配網熱點開啟期間（最長 180 秒）主迴圈暫停；遠端切換的密碼經公開 MQTT broker 傳輸，展示／家用可接受，客戶正式部署建議改私有 broker。儀表板 `index.html` 遊戲 iframe 下方含「Wi-Fi 設定」區塊。配網期間 LED/HX711 主迴圈暫停最長 180 秒；Wi-Fi 啟動仍保留低發射功率（8.5 dBm）防 Brownout。
 
 ## 技術棧
 

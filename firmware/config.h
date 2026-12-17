@@ -2,8 +2,16 @@
 
 // ================= 網路與 MQTT 設定 =================
 #define USE_WIFI 1
-const char* WIFI_SSID = "YOUR_WIFI_SSID";
-const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
+// Wi-Fi 三層配網（免改程式換 Wi-Fi）：記憶上次網路 → 下方預設清單 →
+// WiFiManager 熱點 GroupC-Setup（密碼 12345678，192.168.4.1，繁中介面）。
+// 公開版預設清單只有 placeholder（程式會自動跳過 YOUR_ 開頭）；
+// 自己燒錄版可填常用熱點，但真密碼切勿推上公開 repo。
+struct WifiCred { const char* ssid; const char* pass; };
+const WifiCred DEFAULT_WIFI_LIST[] = {
+  { "YOUR_WIFI_SSID", "YOUR_WIFI_PASSWORD" },
+};
+const char* SETUP_AP_NAME = "GroupC-Setup";
+const char* SETUP_AP_PASS = "12345678";
 const char* MQTT_HOST = "broker.emqx.io";
 const int   MQTT_PORT = 1883;
 const uint32_t WIFI_START_DELAY_MS = 1500;
